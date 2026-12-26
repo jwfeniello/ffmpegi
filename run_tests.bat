@@ -1,2 +1,2 @@
 @echo off
-pytest tests/ -v
+python -m pytest tests/ -v

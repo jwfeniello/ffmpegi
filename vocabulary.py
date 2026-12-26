@@ -1,14 +1,14 @@
 import re
 from typing import Dict, List, Any, Pattern, Tuple
 
-VERSION = "1.0.0"
+VERSION = "2.0.0"
 
 # --- SLANG_MAP ---
 SLANG_MAP: Dict[str, str] = {
     # Texting Shorthand & Abbreviations
     "rn": "right now", "bc": "because", "b/c": "because", "cuz": "because",
     "u": "you", "ur": "your", "r": "are", "n": "and", "b4": "before",
-    "2": "to", "4": "for", "k": "okay", "kk": "okay", "ty": "thank you",
+    "2": "to", "4": "for", "kk": "okay", "ty": "thank you",
     "thx": "thanks", "plz": "please", "pls": "please", "wdym": "what do you mean",
     "idk": "i do not know", "idc": "i do not care", "lmk": "let me know",
     "tbh": "to be honest", "ngl": "not going to lie", "fyi": "for your information",
@@ -21,20 +21,20 @@ SLANG_MAP: Dict[str, str] = {
     "borked": "broken", "bricked": "broken", "janky": "broken",
     "glitchy": "stuttering", "glitching": "stuttering", "choppy": "stuttering",
     "laggy": "stuttering", "lagging": "stuttering", "skipping": "stuttering",
-    "out of sync": "desynced", "desynced": "desynced", "delayed": "desynced",
+    "desynced": "desynced", 
     "messed up": "broken", "jacked up": "broken", "fucked up": "broken",
     "screwed up": "broken", "won't play": "unplayable", "messing up": "failing",
-    "acting up": "failing", "crashing": "failing", "potato quality": "low quality",
-    "potato": "low quality", "crap quality": "low quality", "trash quality": "low quality",
-    "garbage quality": "low quality", "deepfried": "low quality", "nuked": "highly compressed",
-    "pixelated": "low quality", "blocky": "low quality", "blurry": "low quality",
-    "fuzzy": "low quality", "muffled": "quiet", "quiet": "quiet", "too quiet": "quiet",
-    "loud": "loud", "earrape": "distorted", "peaking": "clipping", "clipping": "distorted",
-    "blown out": "distorted", "distorted": "distorted", "artifacting": "artifacts",
-    "artifacts": "artifacts", "washed out": "low contrast", "dark": "low brightness",
-    "too dark": "low brightness", "bright": "high brightness", "too bright": "high brightness",
-    "huge": "large", "massive": "large", "gigantic": "large", "tiny": "small",
-    "smol": "small", "crisp": "high quality", "clean": "high quality", "crap": "bad",
+    "acting up": "failing", "crashing": "failing", 
+    
+    
+    
+    
+    
+    "artifacting": "artifacts",
+    "artifacts": "artifacts", 
+    
+    
+    "crap": "bad",
     "trash": "bad", "garbage": "bad", "wack": "bad",
     
     # Casual Contractions & Regional Phrasings
@@ -51,23 +51,23 @@ SLANG_MAP: Dict[str, str] = {
     # Platform Jargon & Creator-Speak
     "the gram": "instagram", "the bird": "twitter", "the bird app": "twitter",
     "tiktok": "tiktok", "tt": "tiktok", "ig": "instagram", "fb": "facebook",
-    "yt": "youtube", "twitch": "twitch", "x": "twitter", "discord": "discord",
+    "yt": "youtube", "twitch": "twitch", "discord": "discord",
     "reddit": "reddit", "snap": "snapchat", "sc": "snapchat", "wa": "whatsapp",
-    "tg": "telegram", "banger": "great video", "edit": "video", "montage": "video",
-    "highlight reel": "video", "b-roll": "footage", "amv": "anime music video",
-    "fancam": "fan video", "reel": "video", "short": "video", "clip": "video",
+    "tg": "telegram", 
+    
+    
     "vid": "video", "vids": "videos", "pic": "picture", "pics": "pictures",
-    "thumbnail": "image", "vod": "video on demand", "stream": "live video",
-    "broadcast": "live video", "footage": "video", "raws": "raw footage",
-    "dailies": "raw footage", "takes": "recordings", "compilation": "video",
-    "mashup": "video", "meme": "video", "shitpost": "video", 
+    
+    
+    
+    
     
     # Selected persistent internet slang
-    "cooked": "ruined", "mid": "mediocre", "fire": "excellent", "lit": "excellent", 
+    "cooked": "ruined", "lit": "excellent", 
     "based": "agreed", "cringe": "embarrassing", "bussin": "delicious", "slaps": "excellent",
     "hits different": "unique", "no cap": "truthfully", "fr": "for real",
     "lowkey": "secretly", "highkey": "openly", "bet": "agreed", "vibe": "atmosphere",
-    "sus": "suspicious", "ratio": "outperformed", "ate": "succeeded", "slay": "succeed",
+    "sus": "suspicious", "ate": "succeeded", "slay": "succeed",
     "tea": "gossip", "periodt": "end of story",
     
     # Extras to reach 200 count
@@ -77,43 +77,43 @@ SLANG_MAP: Dict[str, str] = {
     "fam": "family", "goat": "greatest", "goated": "greatest", "sheesh": "wow",
     "drip": "style", "snatched": "perfect", "gucci": "good", "salty": "bitter",
     "shade": "disrespect", "shook": "shocked", "stan": "fan", "woke": "aware",
-    "simp": "overly attentive", "bop": "good song", "cap": "lie", "cheugy": "outdated",
-    "fomo": "fear of missing out", "ghost": "ignore", "ghosted": "ignored",
+    "simp": "overly attentive", "bop": "good song", "cheugy": "outdated",
+    "fomo": "fear of missing out", 
     "iykyk": "if you know you know", "rent-free": "obsessed", "sending me": "hilarious",
     "touch grass": "go outside", "valid": "acceptable", "vibing": "relaxing",
     "yass": "yes", "zaddy": "attractive", "big yikes": "very scary", "clout": "influence",
-    "ded": "dead", "deadass": "serious", "extra": "dramatic", "finesse": "trick",
+    "ded": "dead", "deadass": "serious", "finesse": "trick",
     "glow up": "improve", "hyped": "excited", "ill": "cool", "jelly": "jealous",
     "karen": "entitled", "lfg": "let's go", "main character": "protagonist",
     "np": "no problem", "ok boomer": "dismissive", "pog": "excellent",
     "poggers": "excellent", "savage": "ruthless", "sick": "cool", "tfw": "that feeling when",
-    "troll": "provoker", "w": "win", "l": "loss", "yaas": "yes", "yolo": "you only live once",
+    "troll": "provoker", "yaas": "yes", "yolo": "you only live once",
     "zillennial": "microgeneration"
 }
 
 # --- ABBREVIATIONS ---
 ABBREVIATIONS: Dict[str, str] = {
-    "vid": "video", "vids": "videos", "res": "resolution", "dim": "dimensions",
-    "dims": "dimensions", "fps": "framerate", "vol": "volume", "kbps": "kilobitspersecond",
-    "mbps": "megabitspersecond", "sec": "seconds", "secs": "seconds", "s": "seconds",
+    "vid": "video", "vids": "videos", "res": "resolution", 
+    "dims": "dimensions", "vol": "volume", 
+    "sec": "seconds", "secs": "seconds", "s": "seconds",
     "min": "minutes", "mins": "minutes", "m": "minutes", "hr": "hours", "hrs": "hours",
-    "h": "hours", "kb": "kilobytes", "mb": "megabytes", "gb": "gigabytes",
-    "tb": "terabytes", "mp": "megapixels", "hd": "high definition",
+    "h": "hours", "kb": "kilobytes", "mb": "megabytes", "gb": "gigabytes", "mbs": "megabytes", "gbs": "gigabytes",
+    "tb": "terabytes", "hd": "high definition",
     "fhd": "full high definition", "uhd": "ultra high definition",
-    "qhd": "quad high definition", "sd": "standard definition", "hz": "hertz",
-    "khz": "kilohertz", "chan": "channels", "ch": "channels", "bitrate": "bit rate",
-    "framerate": "frame rate", "samplerate": "sample rate", "bgm": "background music",
+    "qhd": "quad high definition", "sd": "standard definition", 
+    "chan": "channels", "ch": "channels", 
+    "samplerate": "sample rate", "bgm": "background music",
     "sfx": "sound effects", "vfx": "visual effects", "gfx": "graphics",
-    "sync": "synchronize", "async": "asynchronous", "aspect": "aspect ratio",
-    "ratio": "aspect ratio", "comp": "compression", "qual": "quality",
+    "async": "asynchronous", 
+    "qual": "quality",
     "minimum": "minimum", "avg": "average", "approx": "approximately",
     "orig": "original", "dest": "destination", "dir": "directory", "loc": "location",
     "ext": "extension", "fmt": "format", "config": "configuration", "prefs": "preferences",
     "opts": "options", "params": "parameters", "args": "arguments", "cmd": "command",
     "gui": "graphical user interface", "cli": "command line interface",
-    "env": "environment", "var": "variable", "h264": "h.264", "hevc": "h.265",
-    "h265": "h.265", "avc": "h.264", "aac": "advanced audio coding",
-    "av1": "aomedia video 1", "vp9": "video processing 9", "vp8": "video processing 8"
+    "env": "environment", "var": "variable", 
+    
+    
 }
 
 # --- CONTRACTIONS ---
@@ -272,7 +272,7 @@ COMPRESS_VERBS: List[str] = [
 # --- EXTRACT_AUDIO_VERBS ---
 EXTRACT_AUDIO_VERBS: List[str] = [
     "extract audio", "rip audio", "get audio", "audio only", "just audio",
-    "strip audio", "pull audio", "isolate audio", "save audio", "mp3 it",
+    "strip audio", "pull audio", "isolate audio", "save audio",
     "just the sound", "audio track only", "remove video", "drop video", "sound only",
     "just sound", "export audio", "keep audio", "rip sound", "extract sound",
     "extract the music", "ditch video", "strip video"
@@ -288,8 +288,8 @@ MERGE_VERBS: List[str] = [
 
 # --- RESOLUTION_SYNONYMS ---
 RESOLUTION_SYNONYMS: Dict[str, List[str]] = {
-    "144p": ["144p", "144", "potato res", "toaster quality", "gameboy", "garbage quality res", "lowest quality", "pixelated res"],
-    "240p": ["240p", "240", "flip phone quality", "youtube 2008", "terrible quality res", "low quality", "really bad quality res"],
+    "144p": ["144p", "144", "potato res", "toaster quality", "gameboy", "garbage quality res", "pixelated res"],
+    "240p": ["240p", "240", "flip phone quality", "youtube 2008", "terrible quality res", "really bad quality res"],
     "360p": ["360p", "360", "old youtube res", "retro res", "standard def low", "low res", "bad quality res"],
     "480p": ["480p", "480", "dvd quality", "sd", "standard definition", "normal quality res", "standard video res"],
     "720p": ["720p", "720", "hd", "high def", "high definition", "half hd", "basic hd", "standard hd"],
@@ -308,26 +308,35 @@ FORMAT_ALIASES: Dict[str, List[str]] = {
     "avi": ["avi", "audio video interleave", "old windows video format", "an avi", "avi file"],
     "flv": ["flv", "flash video", "flash format", "a flv", "flv file"],
     "wmv": ["wmv", "windows media video", "windows video format", "a wmv", "wmv file"],
+    "m4v": ["m4v", "an m4v", "m4v file"],
+    "ts": ["mpeg-ts", "transport stream", "ts file"],
+    "mpg": ["mpg", "mpeg", "an mpg", "mpg file"],
+    "3gp": ["3gp", "a 3gp", "3gp file"],
     "mp3": ["mp3", "mpeg3", "mp 3", "audio file mp3", "standard audio format", "an mp3", "a mp3", "mp3 file"],
     "wav": ["wav", "wave", "uncompressed audio", "lossless wave", "a wav", "wav file"],
     "m4a": ["m4a", "apple audio format", "itunes format", "an m4a", "m4a file"],
     "aac": ["aac", "advanced audio coding format", "m4a audio type", "an aac", "aac file"],
     "flac": ["flac", "free lossless audio codec", "lossless audio file", "lossless type", "high quality audio format", "a flac", "flac file"],
     "ogg": ["ogg", "vorbis", "ogg vorbis", "an ogg", "ogg file"],
-    "opus": ["opus", "web audio format", "discord audio format", "an opus", "opus file"]
+    "opus": ["opus", "web audio format", "discord audio format", "an opus", "opus file"],
+    "wma": ["wma", "windows media audio", "a wma", "wma file"],
+    "aiff": ["aiff", "aif", "an aiff", "aiff file"],
+    "ac3": ["ac3", "dolby digital", "an ac3", "ac3 file"]
 }
 
 # --- PRESET_TRIGGERS ---
 PRESET_TRIGGERS: Dict[str, List[str]] = {
-    "twitter": ["for twitter", "for the bird app", "tweet it", "bird app", "twitter size", "under twitter limit", "for x", "post to x", "twitter upload", "twitter limit"],
-    "instagram": ["for instagram", "for ig", "for the gram", "insta", "instagram reel", "ig feed", "for insta", "gram post", "instagram upload", "instagram limit"],
-    "whatsapp": ["for whatsapp", "whatsapp size", "send on wa", "for wa", "whatsapp limit", "wa status", "whatsapp upload", "whatsapp video"],
-    "telegram": ["for telegram", "for tg", "telegram size", "send on telegram", "tg group", "telegram chat", "tg upload", "telegram limit"],
-    "email": ["for email", "email size", "send to my mom", "email limit", "mail it", "for gmail", "outlook size", "email attachment", "mail size", "email video"],
-    "discord_nitro": ["discord nitro", "for nitro", "nitro size", "big discord", "discord nitro limit", "nitro max", "boosted discord", "nitro upload"],
-    "discord": ["for discord", "discord size", "normal discord", "send on discord", "discord limit", "discord chat", "vanilla discord", "discord upload"],
-    "reddit": ["for reddit", "post to reddit", "reddit video", "reddit size", "for the front page", "subreddit post", "reddit upload", "reddit limit"],
-    "tiktok": ["for tiktok", "tiktok size", "for tt", "make it a tiktok", "tiktok limit", "clock app", "clock app size", "tt upload", "tiktok post", "tiktok video"]
+    "youtube": ["for youtube", "to youtube", "on youtube", "youtube upload", "youtube size"],
+    "mobile": ["for mobile", "for my phone", "for phone", "for iphone", "for android", "phone size", "mobile size"],
+    "twitter": ["twitter", "for twitter", "for the bird app", "tweet it", "bird app", "twitter size", "under twitter limit", "for x", "post to x", "twitter upload", "twitter limit"],
+    "instagram": ["instagram", "for instagram", "for ig", "for the gram", "insta", "instagram reel", "ig feed", "for insta", "gram post", "instagram upload", "instagram limit"],
+    "whatsapp": ["whatsapp", "for whatsapp", "whatsapp size", "send on wa", "for wa", "whatsapp limit", "wa status", "whatsapp upload", "whatsapp video"],
+    "telegram": ["telegram", "for telegram", "for tg", "telegram size", "send on telegram", "tg group", "telegram chat", "tg upload", "telegram limit"],
+    "email": ["email", "for email", "email size", "send to my mom", "email limit", "mail it", "for gmail", "outlook size", "email attachment", "mail size", "email video"],
+    "discord_nitro": ["nitro", "discord nitro", "for nitro", "nitro size", "big discord", "discord nitro limit", "nitro max", "boosted discord", "nitro upload"],
+    "discord": ["discord", "for discord", "discord size", "normal discord", "send on discord", "discord limit", "discord chat", "vanilla discord", "discord upload"],
+    "reddit": ["reddit", "for reddit", "post to reddit", "reddit video", "reddit size", "for the front page", "subreddit post", "reddit upload", "reddit limit"],
+    "tiktok": ["tiktok", "for tiktok", "tiktok size", "for tt", "make it a tiktok", "tiktok limit", "clock app", "clock app size", "tt upload", "tiktok post", "tiktok video"]
 }
 
 # --- RANGE_PATTERNS ---
@@ -339,8 +348,8 @@ PRESET_TRIGGERS: Dict[str, List[str]] = {
 RANGE_PATTERNS: List[Pattern] = [
     re.compile(r"from\s+(?P<start>.+?)\s+to\s+(?P<end>.+?)(?=\s+(?:and|then|also|plus)|\Z)", re.IGNORECASE),
     re.compile(r"between\s+(?P<start>.+?)\s+and\s+(?P<end>.+?)(?=\s+(?:and|then|also|plus)|\Z)", re.IGNORECASE),
-    re.compile(r"(?P<start>[0-9:.]+\s*(?:s|sec|m|min|h|hr)?)\s+through\s+(?P<end>[0-9:.]+\s*(?:s|sec|m|min|h|hr)?)", re.IGNORECASE),
-    re.compile(r"(?P<start>[0-9:.]+\s*(?:s|sec|m|min|h|hr)?)\s+to\s+(?P<end>[0-9:.]+\s*(?:s|sec|m|min|h|hr)?)", re.IGNORECASE),
+    re.compile(r"(?P<start>[0-9:.]+\s*(?:seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h)?)\s+through\s+(?P<end>[0-9:.]+\s*(?:seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h)?)", re.IGNORECASE),
+    re.compile(r"(?P<start>[0-9:.]+\s*(?:seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h)?)\s+to\s+(?P<end>[0-9:.]+\s*(?:seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h)?)", re.IGNORECASE),
     re.compile(r"(?P<start>[0-9:.]+)\s*-\s*(?P<end>[0-9:.]+)", re.IGNORECASE),
     re.compile(r"(?P<start>[0-9:.]+)\s*—\s*(?P<end>[0-9:.]+)", re.IGNORECASE),
     re.compile(r"starting\s+at\s+(?P<start>.+?)\s+ending\s+at\s+(?P<end>.+?)(?=\s+(?:and|then|also|plus)|\Z)", re.IGNORECASE),
@@ -373,7 +382,7 @@ DURATION_PATTERNS: List[Pattern] = [
 
 # --- RELATIVE_TIME_PATTERNS ---
 _TU = r"(?P<unit>s|sec|secs|seconds|m|min|mins|minutes|h|hr|hrs|hours)"
-_VERBS = r"(?:cut|remove|delete|drop|chop)"
+_VERBS = r"(?:cut|remove|delete|drop|chop|trim|shave|lop|ditch|lose|get\s+rid\s+of|take\s+(?:off|out)|snip)"
 RELATIVE_TIME_PATTERNS: List[Dict[str, Any]] = [
     # Single-point cut: unambiguous directional forms (before first/last to override them)
     {"kind": "cut_first_2", "pattern": re.compile(rf"{_VERBS}\s+(?:off\s+)?(?:the\s+)?first\s+(?P<n>[0-9.]+)\s*{_TU}", re.IGNORECASE)},
@@ -402,7 +411,9 @@ RELATIVE_TIME_PATTERNS: List[Dict[str, Any]] = [
 ]
 
 # --- FILESIZE_PATTERNS ---
+_SIZE_UNIT = r"(?:[kmgt]i?b|kilobytes?|megabytes?|gigabytes?|terabytes?|megs?|gigs?)"
 FILESIZE_PATTERNS: List[Pattern] = [
+    re.compile(rf"(?<![\w:.])(?P<n>\d+(?:\.\d+)?)\s*(?P<unit>{_SIZE_UNIT})\b", re.IGNORECASE),
     re.compile(r"under\s+(?P<n>\d+(?:\.\d+)?)\s*(?P<unit>[kmgt]b|[kmgt]ib|megs?|gigs?|megabytes?|gigabytes?)", re.IGNORECASE),
     re.compile(r"less\s+than\s+(?P<n>\d+(?:\.\d+)?)\s*(?P<unit>[a-z]+)", re.IGNORECASE),
     re.compile(r"max\s+(?P<n>\d+(?:\.\d+)?)\s*(?P<unit>[a-z]+)", re.IGNORECASE),
@@ -421,11 +432,11 @@ FILESIZE_PATTERNS: List[Pattern] = [
 
 # --- UNIT_TO_BYTES ---
 UNIT_TO_BYTES: Dict[str, int] = {
-    "b": 1, "bytes": 1, "kb": 1024, "k": 1024, "kilobytes": 1024, "kay-bee": 1024,
-    "kib": 1024, "mb": 1024**2, "m": 1024**2, "megabytes": 1024**2, "megs": 1024**2,
-    "em-bee": 1024**2, "mib": 1024**2, "gb": 1024**3, "g": 1024**3, "gigabytes": 1024**3,
-    "gigs": 1024**3, "gee-bee": 1024**3, "gib": 1024**3, "tb": 1024**4, "t": 1024**4,
-    "terabytes": 1024**4, "tee-bee": 1024**4, "tib": 1024**4
+    "b": 1, "bytes": 1, "kb": 1024, "k": 1024, "kilobyte": 1024, "kilobytes": 1024, "kay-bee": 1024,
+    "kib": 1024, "mb": 1024**2, "megabyte": 1024**2, "megabytes": 1024**2, "meg": 1024**2, "megs": 1024**2,
+    "em-bee": 1024**2, "mib": 1024**2, "gb": 1024**3, "g": 1024**3, "gigabyte": 1024**3, "gigabytes": 1024**3,
+    "gig": 1024**3, "gigs": 1024**3, "gee-bee": 1024**3, "gib": 1024**3, "tb": 1024**4, "t": 1024**4,
+    "terabyte": 1024**4, "terabytes": 1024**4, "tee-bee": 1024**4, "tib": 1024**4
 }
 
 # --- ROTATE_PATTERNS ---
@@ -474,33 +485,34 @@ FLIP_KEYWORDS: Dict[str, str] = {
 # Subtitle keywords are NOT included here — they're a different concept
 # (valid verb + unsupported object) handled separately in _check_unsupported().
 KNOWN_UNSUPPORTED: Dict[str, Tuple[str, str]] = {
-    r'\b(?:hdr|dolby\s+vision)\b': (
+    r'\b(?:hdr|dolby\s+vision|tone\s*map(?:ping)?)\b': (
         "HDR processing isn't supported.",
         'hdr_unsupported',
     ),
-    r'\bcolor\s+(?:grade|grading|correct|correction)\b': (
-        "Color grading isn't supported.",
+    r'\bcolor\s+(?:grade|grading)\b': (
+        "Color grading isn't supported. Try 'brighter', 'more contrast', 'more saturated', 'sepia' or 'grayscale'.",
         'color_grade_unsupported',
     ),
-    r'\b(?:stabilize|stabilization|deshake)\b': (
-        "Video stabilization isn't supported.",
-        'stabilization_unsupported',
-    ),
-    r'\b(?:green\s+screen|chroma\s+key)\b': (
+    r'\b(?:green\s+screen|chroma\s*key(?:ing)?)\b': (
         "Chroma keying isn't supported.",
         'chroma_key_unsupported',
     ),
-    r'\b(?:upscale|super[\s-]?resolution|enhance|ai\s+upscale)\b': (
-        "AI upscaling isn't supported.",
+    r'\b(?:super[\s-]?resolution|enhance|ai\s+upscal\w+)\b': (
+        "AI upscaling isn't supported. A plain 'upscale to 1080p' works, though.",
         'upscale_unsupported',
     ),
-    r'\b(?:denoise|noise\s+reduction|grain\s+remov\w+)\b': (
-        "Denoising isn't supported.",
-        'denoise_unsupported',
+    r'\b(?:remove|erase)\s+(?:the\s+)?(?:watermark|logo|background)\b(?!\s+(?:noise|hiss|hum|music))': (
+        "Removing watermarks or backgrounds isn't supported.",
+        'removal_unsupported',
     ),
-    r'\b(?:fade\s+in|fade\s+out|crossfade|transition)\b': (
-        "Fades and transitions aren't supported.",
-        'fade_unsupported',
+    r'\b(?:transcribe|auto[\s-]?caption|generate\s+(?:subs|subtitles|captions))\b': (
+        "Generating subtitles from speech needs AI, which this tool doesn't use. "
+        "Adding a subtitle file you already have works: 'add subtitles subs.srt'.",
+        'transcribe_unsupported',
+    ),
+    r'\bblur\s+(?:the\s+|their\s+|all\s+)?(?:face|faces|plate|plates)\b': (
+        "Blurring specific things isn't supported, only the whole frame ('blur it').",
+        'selective_blur_unsupported',
     ),
 }
 
@@ -599,6 +611,135 @@ CUT_AT_PATTERN: Pattern = re.compile(
     r"(?:\s*(?P<unit>s|sec|secs|seconds|m|min|mins|minutes|h|hr|hrs|hours))?",
     re.IGNORECASE,
 )
+
+# --- FILE TYPES ---
+VIDEO_EXTS: frozenset = frozenset({
+    '.mp4', '.avi', '.mov', '.mkv', '.webm', '.flv', '.wmv', '.m4v', '.mpg', '.mpeg',
+    '.ts', '.mts', '.m2ts', '.3gp', '.ogv', '.vob', '.gif',
+})
+AUDIO_EXTS: frozenset = frozenset({
+    '.mp3', '.wav', '.m4a', '.aac', '.flac', '.ogg', '.opus', '.wma', '.aiff', '.aif', '.ac3',
+})
+IMAGE_EXTS: frozenset = frozenset({'.png', '.jpg', '.jpeg', '.webp', '.bmp', '.tif', '.tiff'})
+SUBTITLE_EXTS: frozenset = frozenset({'.srt', '.ass', '.ssa', '.vtt'})
+
+# --- OPERATION_WORDS ---
+# Terms the spell-checker corrects towards, on top of the verb lists above.
+OPERATION_WORDS: List[str] = [
+    "speed", "faster", "slower", "slow", "reverse", "backwards", "rotate", "clockwise",
+    "counterclockwise", "flip", "mirror", "horizontally", "vertically", "horizontal", "vertical",
+    "mute", "silent", "silence", "volume", "louder", "quieter", "softer", "normalize", "audio", "sound",
+    "music", "video", "subtitle", "subtitles", "subs", "captions", "burn", "embed", "hardcode",
+    "watermark", "logo", "overlay", "text", "screenshot", "snapshot", "thumbnail", "frame", "frames",
+    "gif", "fade", "crossfade", "grayscale", "greyscale", "sepia", "invert", "negative", "brighter",
+    "darker", "brightness", "contrast", "saturation", "saturated", "blur", "sharpen", "denoise", "noise",
+    "stabilize", "deinterlace", "framerate", "bitrate", "resolution", "quality", "lossless", "loop",
+    "repeat", "letterbox", "square", "portrait", "landscape", "widescreen", "metadata", "information",
+    "nvidia", "radeon", "intel", "gpu", "hardware", "codec", "record", "screen", "desktop", "display",
+    "download", "playlist", "seconds", "minutes", "hours", "minute", "second", "hour", "first", "last",
+    "middle", "megabytes", "gigabytes", "discord", "twitter", "instagram", "whatsapp", "telegram",
+    "reddit", "tiktok", "youtube", "email", "mobile", "nitro", "smaller", "bigger", "left", "right",
+    "bottom", "center", "top", "h264", "h265", "hevc", "vp9", "av1", "720p", "1080p", "480p", "360p",
+    "1440p", "2160p", "png", "jpg", "jpeg", "webp", "mono", "stereo", "replace",
+    "degrees", "pixels", "percent", "times", "parts", "pieces", "segments", "shake", "shaky", "shakiness",
+]
+
+# --- COMMON_WORDS ---
+# Ordinary English the spell-checker must leave alone ("cat" must not become "cut").
+COMMON_WORDS: frozenset = frozenset("""
+a about above across act add added after again against ago ahead all almost alone along already also although always am
+an and another any anyone anything anyway are area around as ask at away back bad be because become been before begin
+behind being below best better between big bit black blue both box bring but buy by call called came can cannot car care
+case cat cause change changed check chance clear close cold come could couldn count cup dad day days dear did different
+do does dog doing done door down drive during each early easy eat else end enough even ever every everything example eye
+face fact fair fall far fast fat feel few file files fill final find fine finish fit five fix fixed floor follow food
+for form found four free from front full fun game gave get give glad go goes going gone good got great green group grow
+guess had half hand happy hard has hat have he head hear heard help her here high him his hit hold home hot how however
+huge i idea if important in inside instead into is it item its job just keep kept kid kind knew know large late later
+least leave led less let letter life light like line list little live long look looks lot love low made main make makes
+man many map may maybe me mean meant meet might mine mom more most mother move much must my name near need needs never
+new next nice night no none nor not nothing now number of off often oh ok okay old on once one only onto open or order
+other our out over own page paid paper part party pass past path pay people per perhaps person phone pick piece place
+plan play please point poor possible post pretty probably problem put quite ran rate rather read ready real really red
+remember rest right road room round run said same sat save saw say says school see seem seen self send sent set she
+short should show shown side simple since sit six size small so some someone something sometimes song soon sorry start
+state stay step still stop story such sure take taken talk tell ten than thank thanks that the their them then there
+these they thing things think this those though three through time times tiny to today together too took tool top toward
+town tried true try turn two type under until up upon us use used using very view want wanted was watch water way we
+week well went were what when where which while white who whole why wide will wish with within without wonder word words
+work world would write wrong yeah year yes yet you young your yours movie film clip clips tracks track files songs
+longer shorter wider taller tall width height length sizes older newer entire sides side chunks
+sections wide tall trip lip tip sip ship slip drip grip chip hip dip clap flap flop plop mop top cop hop pop shop stop
+loop's bin pin tin win sin thin twin grim brim rim dim him swim slim clam
+""".split())
+
+# --- EXAMPLE_COMMANDS ---
+# (category, request).  Shown by --examples and searched for "did you mean" suggestions.
+EXAMPLE_COMMANDS: List[Tuple[str, str]] = [
+    ("Trim", "cut from 1:30 to 2:45"),
+    ("Trim", "keep the first 30 seconds"),
+    ("Trim", "remove the last 10 seconds"),
+    ("Trim", "cut out 1:00 to 1:30"),
+    ("Trim", "start at 2:00 for 45 seconds"),
+    ("Split", "split into 3 parts"),
+    ("Split", "split every 30 seconds"),
+    ("Convert", "convert to mp4"),
+    ("Convert", "remux to mkv without re-encoding"),
+    ("Convert", "convert to h265 using nvidia gpu"),
+    ("Convert", "make it a gif"),
+    ("Resize", "make it 720p"),
+    ("Resize", "resize to 1280x720"),
+    ("Resize", "make it half the size"),
+    ("Resize", "add black bars to make it 16:9"),
+    ("Crop", "crop to 1080x1080"),
+    ("Crop", "crop to 9:16"),
+    ("Crop", "crop to 640x480 top right"),
+    ("Crop", "remove black bars"),
+    ("Compress", "compress for discord"),
+    ("Compress", "compress to under 25 mb"),
+    ("Compress", "reduce the file size by 50%"),
+    ("Compress", "compress as much as possible"),
+    ("Speed", "speed it up 2x"),
+    ("Speed", "slow it down to half speed"),
+    ("Speed", "make it a timelapse"),
+    ("Speed", "reverse it"),
+    ("Speed", "loop it 3 times"),
+    ("Rotate", "rotate 90 degrees"),
+    ("Rotate", "rotate left"),
+    ("Rotate", "flip it horizontally"),
+    ("Look", "make it black and white"),
+    ("Look", "make it brighter"),
+    ("Look", "add more contrast"),
+    ("Look", "sharpen it"),
+    ("Look", "blur it"),
+    ("Look", "denoise it"),
+    ("Look", "stabilize it"),
+    ("Look", "fade in and out over 2 seconds"),
+    ("Look", "set fps to 30"),
+    ("Overlay", "add watermark logo.png top right"),
+    ("Overlay", "add text \"hello world\" at the bottom"),
+    ("Subtitles", "burn subtitles subs.srt"),
+    ("Subtitles", "embed subtitles subs.srt"),
+    ("Subtitles", "extract the subtitles"),
+    ("Audio", "extract the audio as mp3"),
+    ("Audio", "remove the audio"),
+    ("Audio", "make it louder"),
+    ("Audio", "lower the volume by 3db"),
+    ("Audio", "normalize the audio"),
+    ("Audio", "remove background noise"),
+    ("Audio", "remove the silence"),
+    ("Audio", "replace the audio with song.mp3"),
+    ("Audio", "add background music song.mp3"),
+    ("Audio", "delay the audio by 200ms"),
+    ("Frames", "take a screenshot at 1:30"),
+    ("Frames", "extract a frame every 10 seconds"),
+    ("Merge", "merge these a.mp4 b.mp4"),
+    ("Merge", "merge these with a crossfade a.mp4 b.mp4"),
+    ("Download", "download in 1080p https://youtu.be/abc"),
+    ("Download", "rip the audio as mp3 https://youtu.be/abc"),
+    ("Record", "record my screen for 30 seconds"),
+    ("Info", "show info"),
+]
 
 TOTAL_ENTRIES = (
     len(SLANG_MAP) +

@@ -148,7 +148,7 @@ class TestParamExtraction:
         assert _extract_preset("for twitter") == "twitter"
 
     def test_preset_youtube(self):
-        assert _extract_preset("for youtube") is None  # not in PRESET_TRIGGERS
+        assert _extract_preset("for youtube") == "youtube"
 
     def test_preset_none(self):
         assert _extract_preset("make it 720p") is None
@@ -762,7 +762,7 @@ def test_number_word_variations(text, start, end):
 @pytest.mark.parametrize("text,expected_code", [
     ("make it smaller",                    None),
     ("last 30 seconds",                   "need_duration"),
-    ("add subtitles",                     "unrecognized"),
+    ("add subtitles",                     "no_subtitle_file"),
     ("",                                  "unrecognized"),
     ("merge these",                       "no_input_file"),
 ])
@@ -789,10 +789,13 @@ class TestPresetWordBoundary:
         from parser import _extract_preset
         assert _extract_preset("do it instantly") is None
 
-    def test_youtube_no_match(self):
-        # "youtube" is not in PRESET_TRIGGERS
+    def test_youtube_match(self):
         from parser import _extract_preset
-        assert _extract_preset("upload to youtube") is None
+        assert _extract_preset("upload to youtube") == "youtube"
+
+    def test_download_source_is_not_a_preset(self):
+        from parser import _extract_preset
+        assert _extract_preset("download from twitter") is None
 
     def test_tube_no_match(self):
         # "tube" should not match any trigger
@@ -821,22 +824,22 @@ class TestFromForSemantics:
         assert r.trim_end == pytest.approx(165.0)
 
 
-# --- Fix 1: subtitle extraction guard ---
-class TestSubtitleGuard:
-    def test_subtitle_file_clarifies(self):
+# --- Subtitle extraction ---
+class TestSubtitleExtraction:
+    def test_subtitle_file(self):
         r = parse("extract the subtitle file", files=_F)
-        assert isinstance(r, ClarificationError)
-        assert r.code == "subtitle_extraction_unsupported"
+        assert isinstance(r, EditPlan)
+        assert r.subtitle_mode == "extract"
 
-    def test_srt_clarifies(self):
+    def test_srt(self):
         r = parse("extract the srt", files=_F)
-        assert isinstance(r, ClarificationError)
-        assert r.code == "subtitle_extraction_unsupported"
+        assert isinstance(r, EditPlan)
+        assert r.subtitle_mode == "extract"
 
-    def test_captions_clarifies(self):
+    def test_captions(self):
         r = parse("rip the captions", files=_F)
-        assert isinstance(r, ClarificationError)
-        assert r.code == "subtitle_extraction_unsupported"
+        assert isinstance(r, EditPlan)
+        assert r.subtitle_mode == "extract"
 
     def test_extract_audio_still_works(self):
         r = parse("extract the audio", files=_F)

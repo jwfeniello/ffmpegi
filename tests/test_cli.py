@@ -5,7 +5,7 @@ from unittest.mock import patch, MagicMock
 
 import pytest
 
-from cli import split_request_and_files, main, MEDIA_EXTS
+from cli import split_request_and_files, main, MEDIA_EXTS, _take_output_name, _join_spaced_filenames, _expand_inputs
 from output_path import derive_output_path
 from models import EditPlan
 
@@ -31,33 +31,33 @@ def _mock_check():
 
 class TestSplitRequestAndFiles:
     def test_single_trailing_file_by_ext(self):
-        req, files = split_request_and_files(['compress', 'for', 'discord', 'video.mp4'])
+        req, files, _ = split_request_and_files(['compress', 'for', 'discord', 'video.mp4'])
         assert req == 'compress for discord'
         assert files == [Path('video.mp4')]
 
     def test_multiple_trailing_files(self):
-        req, files = split_request_and_files(['merge', 'into', 'mkv', 'a.mp4', 'b.mp4'])
+        req, files, _ = split_request_and_files(['merge', 'into', 'mkv', 'a.mp4', 'b.mp4'])
         assert req == 'merge into mkv'
         assert files == [Path('a.mp4'), Path('b.mp4')]
 
     def test_no_files_in_tokens(self):
-        req, files = split_request_and_files(['compress', 'for', 'discord'])
+        req, files, _ = split_request_and_files(['compress', 'for', 'discord'])
         assert req == 'compress for discord'
         assert files == []
 
     def test_audio_ext_collected(self):
-        req, files = split_request_and_files(['rip', 'the', 'audio', 'speech.mkv'])
+        req, files, _ = split_request_and_files(['rip', 'the', 'audio', 'speech.mkv'])
         assert req == 'rip the audio'
         assert files == [Path('speech.mkv')]
 
     def test_wav_word_without_dot_not_collected(self):
         # 'wav' has no dot so suffix == '' — should NOT be collected
-        req, files = split_request_and_files(['rip', 'audio', 'as', 'wav', 'speech.mkv'])
+        req, files, _ = split_request_and_files(['rip', 'audio', 'as', 'wav', 'speech.mkv'])
         assert req == 'rip audio as wav'
         assert files == [Path('speech.mkv')]
 
     def test_mp4_word_without_dot_not_collected(self):
-        req, files = split_request_and_files(['convert', 'to', 'mp4', 'video.avi'])
+        req, files, _ = split_request_and_files(['convert', 'to', 'mp4', 'video.avi'])
         assert req == 'convert to mp4'
         assert files == [Path('video.avi')]
 
@@ -65,22 +65,22 @@ class TestSplitRequestAndFiles:
         # A file that exists on disk is collected even without media extension
         f = tmp_path / 'myvideo'
         f.touch()
-        req, files = split_request_and_files(['compress', str(f)])
+        req, files, _ = split_request_and_files(['compress', str(f)])
         assert req == 'compress'
         assert files == [f]
 
     def test_absolute_path_with_media_ext(self):
-        req, files = split_request_and_files(['cut', '1:30', '/abs/path/video.mp4'])
+        req, files, _ = split_request_and_files(['cut', '1:30', '/abs/path/video.mp4'])
         assert req == 'cut 1:30'
         assert files == [Path('/abs/path/video.mp4')]
 
     def test_empty_tokens(self):
-        req, files = split_request_and_files([])
+        req, files, _ = split_request_and_files([])
         assert req == ''
         assert files == []
 
     def test_three_files_for_merge(self):
-        req, files = split_request_and_files(
+        req, files, _ = split_request_and_files(
             ['merge', 'these', 'clip1.mp4', 'clip2.mp4', 'clip3.mp4']
         )
         assert req == 'merge these'
@@ -88,11 +88,92 @@ class TestSplitRequestAndFiles:
 
     def test_request_preserved_with_colons(self):
         # Timestamps in request should not be mistaken for files
-        req, files = split_request_and_files(
+        req, files, _ = split_request_and_files(
             ['cut', 'from', '1:30', 'to', '2:45', 'intro.mov']
         )
         assert req == 'cut from 1:30 to 2:45'
         assert files == [Path('intro.mov')]
+
+    def test_file_in_the_middle_of_the_sentence(self):
+        req, files, _ = split_request_and_files(['convert', 'video.avi', 'to', 'mp4'])
+        assert req == 'convert to mp4'
+        assert files == [Path('video.avi')]
+
+    def test_file_first(self):
+        req, files, _ = split_request_and_files(['clip.mp4', 'make', 'it', '720p'])
+        assert req == 'make it 720p'
+        assert files == [Path('clip.mp4')]
+
+    def test_url_without_scheme(self):
+        req, files, url = split_request_and_files(['download', 'youtu.be/abc'])
+        assert url == 'https://youtu.be/abc'
+        assert req == 'download'
+
+    def test_subtitle_and_image_files_are_files(self):
+        _, files, _ = split_request_and_files(['add', 'subs.srt', 'logo.png', 'clip.mp4'])
+        assert files == [Path('subs.srt'), Path('logo.png'), Path('clip.mp4')]
+
+    def test_decimal_is_not_a_file(self):
+        req, files, _ = split_request_and_files(['speed', 'up', '1.5x', 'clip.mp4'])
+        assert req == 'speed up 1.5x'
+
+
+class TestOutputNaming:
+    def test_save_as(self):
+        tokens, out = _take_output_name(['record', 'my', 'screen', 'save', 'as', 'demo.mp4'])
+        assert out == 'demo.mp4'
+        assert tokens[-1] == 'mp4'
+
+    def test_called(self):
+        _, out = _take_output_name(['record', 'my', 'screen', 'called', 'demo.mp4'])
+        assert out == 'demo.mp4'
+
+    def test_to_needs_an_existing_input(self, tmp_path):
+        real = tmp_path / 'a.avi'
+        real.touch()
+        tokens, out = _take_output_name(['convert', str(real), 'to', 'out.mp4'])
+        assert out == 'out.mp4'
+        assert tokens == ['convert', str(real), 'to', 'mp4']
+
+    def test_to_with_no_input_is_probably_a_typo_for_the_input(self):
+        _, out = _take_output_name(['convert', 'to', 'clpi.mp4'])
+        assert out is None
+
+    def test_typo_in_the_input_still_gets_a_suggestion(self, tmp_path, monkeypatch, capsys):
+        (tmp_path / 'clip.avi').touch()
+        monkeypatch.chdir(tmp_path)
+        assert main(['convert', 'clp.avi', 'to', 'out.mp4']) == 1
+        assert 'Did you mean clip.avi' in capsys.readouterr().err
+
+    def test_call_it(self):
+        _, out = _take_output_name(['record', 'my', 'screen', 'call', 'it', 'demo.mp4'])
+        assert out == 'demo.mp4'
+
+    def test_existing_file_is_never_taken_as_output(self, tmp_path):
+        real = tmp_path / 'b.mp4'
+        real.touch()
+        _, out = _take_output_name(['save', 'as', str(real)])
+        assert out is None
+
+
+class TestInputExpansion:
+    def test_spaced_filename_rejoined(self, tmp_path, monkeypatch):
+        (tmp_path / 'my big video.mp4').touch()
+        monkeypatch.chdir(tmp_path)
+        out = _join_spaced_filenames(['compress', 'my', 'big', 'video.mp4'])
+        assert out == ['compress', 'my big video.mp4']
+
+    def test_glob(self, tmp_path, monkeypatch):
+        (tmp_path / 'a.mp4').touch()
+        (tmp_path / 'b.mp4').touch()
+        (tmp_path / 'c.mkv').touch()
+        monkeypatch.chdir(tmp_path)
+        assert _expand_inputs([Path('*.mp4')]) == [Path('a.mp4'), Path('b.mp4')]
+
+    def test_directory(self, tmp_path):
+        (tmp_path / 'a.mp4').touch()
+        (tmp_path / 'notes.txt').touch()
+        assert _expand_inputs([tmp_path]) == [tmp_path / 'a.mp4']
 
 
 # ---------------------------------------------------------------------------
@@ -266,3 +347,139 @@ class TestNoRequest:
         f.touch()
         rc = main([str(f)])
         assert rc == 1
+
+    def test_only_file_says_what_to_do(self, tmp_path, capsys):
+        f = tmp_path / 'clip.mp4'
+        f.touch()
+        main([str(f)])
+        assert 'Tell me what to do' in capsys.readouterr().err
+
+
+class TestDidYouMean:
+    def test_flag_typo(self, capsys):
+        with pytest.raises(SystemExit):
+            main(['--dryrun', 'compress', 'a.mp4'])
+        assert '--dry-run' in capsys.readouterr().err
+
+    def test_file_typo(self, tmp_path, monkeypatch, capsys):
+        (tmp_path / 'holiday.mp4').touch()
+        monkeypatch.chdir(tmp_path)
+        assert main(['compress', 'holidya.mp4']) == 1
+        assert 'Did you mean holiday.mp4' in capsys.readouterr().err
+
+    def test_file_with_wrong_extension(self, tmp_path, monkeypatch, capsys):
+        (tmp_path / 'holiday.mkv').touch()
+        monkeypatch.chdir(tmp_path)
+        assert main(['compress', 'holiday.mp4']) == 1
+        assert 'holiday.mkv' in capsys.readouterr().err
+
+    def test_file_typo_accepted_when_interactive(self, tmp_path, monkeypatch):
+        (tmp_path / 'holiday.mp4').touch()
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setattr('cli._is_interactive', lambda: True)
+        monkeypatch.setattr('builtins.input', lambda _: 'y')
+        with _mock_check():
+            assert main(['--dry-run', 'compress', 'holidya.mp4']) == 0
+
+    def test_ambiguous_word_lists_options(self, tmp_path, capsys):
+        f = tmp_path / 'clip.mp4'
+        f.touch()
+        with _mock_check():
+            assert main(['convert', 'to', 'mp5', str(f)]) == 1
+        err = capsys.readouterr().err
+        assert 'mp3' in err and 'mp4' in err
+
+    def test_ambiguous_word_picked_interactively(self, tmp_path, monkeypatch, capsys):
+        f = tmp_path / 'clip.mp4'
+        f.touch()
+        monkeypatch.setattr('cli._is_interactive', lambda: True)
+        monkeypatch.setattr('builtins.input', lambda _: '2')
+        with _mock_check():
+            assert main(['--dry-run', 'convert', 'to', 'mp5', str(f)]) == 0
+        assert 'clip' in capsys.readouterr().out
+
+    def test_vague_request_picked_interactively(self, tmp_path, monkeypatch, capsys):
+        f = tmp_path / 'clip.mp4'
+        f.touch()
+        monkeypatch.setattr('cli._is_interactive', lambda: True)
+        monkeypatch.setattr('builtins.input', lambda _: '2')  # smaller filesize
+        with _mock_check():
+            assert main(['--dry-run', 'make', 'it', 'smaller', str(f)]) == 0
+        assert 'clip_compressed' in capsys.readouterr().out
+
+    def test_unknown_request_suggests_examples(self, tmp_path, capsys):
+        f = tmp_path / 'clip.mp4'
+        f.touch()
+        with _mock_check():
+            assert main(['wobble', 'the', 'colours', str(f)]) == 1
+        err = capsys.readouterr().err
+        assert "couldn't understand" in err
+        assert '--examples' in err
+
+    def test_exit_code_is_always_small(self, tmp_path):
+        f = tmp_path / 'clip.mp4'
+        f.write_bytes(b'not a video')
+        with _mock_check():
+            assert main(['-q', 'make', 'it', '144p', str(f)]) == 1
+
+    def test_correction_is_announced(self, tmp_path, capsys):
+        f = tmp_path / 'clip.mp4'
+        f.touch()
+        with _mock_check():
+            assert main(['--dry-run', 'comprss', str(f)]) == 0
+        assert 'comprss -> compress' in capsys.readouterr().err
+
+    def test_strict_turns_correction_off(self, tmp_path, capsys):
+        f = tmp_path / 'clip.mp4'
+        f.touch()
+        with _mock_check():
+            main(['--dry-run', '--strict', 'revese', 'it', str(f)])
+        assert 'revese ->' not in capsys.readouterr().err
+
+
+class TestFlagPlacement:
+    @pytest.mark.parametrize('argv', [
+        ['-n', 'make', 'it', '144p', '{f}'],
+        ['make', 'it', '144p', '-n', '{f}'],
+        ['make', 'it', '144p', '{f}', '-n'],
+        ['make', '-n', 'it', '144p', '{f}'],
+    ])
+    def test_flags_work_anywhere(self, tmp_path, capsys, argv):
+        f = tmp_path / 'clip.mp4'
+        f.touch()
+        with _mock_check():
+            assert main([a.format(f=f) for a in argv]) == 0
+        assert 'scale=-2:144' in capsys.readouterr().out
+
+    def test_output_flag_mid_sentence(self, tmp_path, capsys):
+        f = tmp_path / 'clip.mp4'
+        f.touch()
+        with _mock_check():
+            assert main(['make', 'it', '144p', '-o', 'mine.mp4', '-n', str(f)]) == 0
+        assert 'mine.mp4' in capsys.readouterr().out
+
+
+class TestInfoFlags:
+    def test_examples(self, capsys):
+        assert main(['--examples']) == 0
+        assert 'ffmpegi speed it up 2x' in capsys.readouterr().out
+
+    def test_presets(self, capsys):
+        assert main(['--presets']) == 0
+        out = capsys.readouterr().out
+        assert 'discord' in out and '10 MB' in out
+
+    def test_version(self, capsys):
+        with pytest.raises(SystemExit) as exc:
+            main(['--version'])
+        assert exc.value.code == 0
+        assert 'ffmpegi' in capsys.readouterr().out
+
+
+class TestWarnings:
+    def test_ignored_part_is_reported(self, tmp_path, capsys):
+        f = tmp_path / 'clip.mp4'
+        f.touch()
+        with _mock_check():
+            assert main(['--dry-run', 'convert', 'to', 'mkv', 'and', 'add', 'some', 'sparkles', str(f)]) == 0
+        assert "Ignored 'add some sparkles'" in capsys.readouterr().err

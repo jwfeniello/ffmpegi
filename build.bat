@@ -8,11 +8,9 @@ pyinstaller ^
     --name ffmpegi ^
     --add-data "vocabulary.py;." ^
     --add-data "src;src" ^
-    --hidden-import shlex ^
-    --hidden-import dataclasses ^
-    --hidden-import argparse ^
-    --hidden-import platform ^
+    --paths src ^
     --collect-all rapidfuzz ^
+    --collect-all word2number ^
     src\main.py
 
 if %ERRORLEVEL% neq 0 (
